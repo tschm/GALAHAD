@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   sync:
-    uses: tschm/ralna-ci/.github/workflows/sync.yml@v1
+    uses: tschm/ralna-ci/.github/workflows/sync.yml@v1.0.1
     permissions:
       contents: write        # push the ralna-ci/sync branch
       pull-requests: write   # open the pull request
