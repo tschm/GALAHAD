@@ -1,0 +1,20 @@
+# Temporary: dry run of the shared release for GALAHAD (int32 + int64),
+# without creating a GitHub release. Not for merging.
+name: Release dry run
+on:
+  push:
+    branches:
+      - ralna-ci-release-test
+permissions:
+  contents: read
+jobs:
+  release:
+    uses: tschm/ralna-ci/.github/workflows/release-binarybuilder.yml@v1.0.1
+    permissions:
+      contents: write
+    with:
+      package: GALAHAD
+      env-prefix: GALAHAD
+      build-scripts: '["build_tarballs_int32.jl", "build_tarballs_int64.jl"]'
+      tag: v0.0.1
+      publish: false
