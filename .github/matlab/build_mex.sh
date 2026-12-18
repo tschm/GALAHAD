@@ -93,8 +93,8 @@ for f in $(grep -l mexFunction "$galahad"/src/matlab/*.F90); do
     grep -E -B4 -A2 "Error|error" "$work/$name.mex.log" | head -30
     if [ -z "$failed" ]; then
       echo "---- mex compiler and options, for the first failure:"
-      grep -E "^(-> |Building with|Options file|FFLAGS|FC |COMPFLAGS|FDEFINES)|$FC " \
-        "$work/$name.mex.log" | head -40
+      grep -E "integer-8|^Options file" "$work/$name.mex.log" | \
+        grep -v CMDLINE | head -40
     fi
     failed="$failed $name"
   fi
