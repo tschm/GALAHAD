@@ -22,9 +22,10 @@ jobs:
   # src/matlab/test_galahad_all.m. The Linux variants job "Matlab stub
   # compile" only compiles the interfaces against a stub of fintrf.h.
   #
-  # The library is built with gfortran 12 rather than the newer compiler of
-  # the other jobs: mex files are loaded into Matlab, which ships its own,
-  # older, Fortran run-time library (see doc/README.matlab).
+  # The library is built with gfortran 13, the oldest that GALAHAD supports,
+  # rather than the newer compiler of the other jobs: mex files are loaded
+  # into Matlab, which ships its own, older, Fortran run-time library (see
+  # doc/README.matlab).
   matlab:
     name: Matlab interfaces
     runs-on: ubuntu-latest
@@ -45,7 +46,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y gfortran-12 gcc-12 ninja-build
+          sudo apt install -y gfortran-13 gcc-13 ninja-build
           pip install meson
 
       - name: Set the environment variables
@@ -55,8 +56,8 @@ jobs:
             echo "GALAHAD=$GITHUB_WORKSPACE"
             echo "OMP_CANCELLATION=TRUE"
             echo "OMP_PROC_BIND=TRUE"
-            echo "FC=gfortran-12"
-            echo "CC=gcc-12"
+            echo "FC=gfortran-13"
+            echo "CC=gcc-13"
           } >> "$GITHUB_ENV"
 
       - name: Build the double-precision library
