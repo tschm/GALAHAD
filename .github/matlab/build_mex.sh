@@ -69,7 +69,10 @@ fi
 ar rcs "$work/libgalahad_matlab.a" "$work"/*.o
 echo "compiled the $nmod Matlab interface modules into libgalahad_matlab.a"
 
-# 2. the gateways
+# 2. the gateways. As in src/matlab/makemaster, mex's own FFLAGS are
+#    replaced rather than extended: they include -fdefault-integer-8, which
+#    would make the default integer and logical kinds of the gateways differ
+#    from those of the modules and of the library
 
 failed=""
 ngate=0
@@ -79,7 +82,7 @@ for f in $(grep -l mexFunction "$galahad"/src/matlab/*.F90); do
   ngate=$((ngate + 1))
   # shellcheck disable=SC2086
   if mex -largeArrayDims FC="$FC" \
-         FFLAGS="\$FFLAGS $fflags" \
+         FFLAGS="$fflags" \
          LDFLAGS="\$LDFLAGS -fopenmp -Wl,-rpath,$build" \
          $incs "$f" -output "$name" -outdir "$out" \
          "$work/libgalahad_matlab.a" -L"$build" -lgalahad_double \
