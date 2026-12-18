@@ -84,4 +84,4 @@ jobs:
             root = getenv('GITHUB_WORKSPACE');
             addpath(fullfile(root, 'mex'), fullfile(root, 'src', 'matlab'),
             fullfile(root, '.github', 'matlab'));
-            run_tests
+            run_tests()
