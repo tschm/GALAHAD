@@ -41,7 +41,13 @@ fflags="-cpp -fPIC -O2 -fopenmp -ffree-line-length-none"
 fflags="$fflags -fallow-argument-mismatch -fallow-invalid-boz"
 incs="-I$matlabroot/extern/include -I$galahad/include -I$modules -I$work"
 
-# 1. the helper modules
+# 1. the helper modules. They include Matlab's fintrf.h, so they are
+#    compiled with the API macros that mex -largeArrayDims uses for the
+#    gateways; otherwise fintrf.h selects a different API version for them,
+#    and mex refuses to link the two ("incompatible options -R2017b and
+#    -R2018a")
+
+api="-DMX_COMPAT_64 -DMATLAB_DEFAULT_RELEASE=R2017b -DUSE_MEX_CMD"
 
 todo=$(grep -L mexFunction "$galahad"/src/matlab/*.F90)
 nmod=$(echo "$todo" | wc -w)
@@ -50,7 +56,7 @@ while true; do
   for f in $todo; do
     name=$(basename "$f" .F90)
     # shellcheck disable=SC2086
-    if ! "$FC" $fflags $incs -J"$work" -c "$f" -o "$work/$name.o" \
+    if ! "$FC" $fflags $api $incs -J"$work" -c "$f" -o "$work/$name.o" \
            > "$work/$name.log" 2>&1 ; then
       left="$left $f"
     fi
