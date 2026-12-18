@@ -1,0 +1,75 @@
+name: Matlab
+on:
+  push:
+    branches:
+      - master
+      - ci/825-matlab
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# Cancel the runs for a pull request that are superseded by a newer push to
+# it (runs for pushes to master are never cancelled: each has its own group)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Build the Matlab interfaces in src/matlab as mex files against a real
+  # Matlab (free on GitHub-hosted runners for public repositories), then run
+  # src/matlab/test_galahad_all.m. The Linux variants job "Matlab stub
+  # compile" only compiles the interfaces against a stub of fintrf.h.
+  #
+  # The library is built with gfortran 12 rather than the newer compiler of
+  # the other jobs: mex files are loaded into Matlab, which ships its own,
+  # older, Fortran run-time library (see doc/README.matlab).
+  matlab:
+    name: Matlab interfaces
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Matlab
+        uses: matlab-actions/setup-matlab@31e8a613854930ab264642ff7484d4461689f95c # v3.2.1
+        with:
+          release: latest
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y gfortran-12 gcc-12 ninja-build
+          pip install meson
+
+      - name: Set the environment variables
+        shell: bash
+        run: |
+          {
+            echo "GALAHAD=$GITHUB_WORKSPACE"
+            echo "OMP_CANCELLATION=TRUE"
+            echo "OMP_PROC_BIND=TRUE"
+            echo "FC=gfortran-12"
+            echo "CC=gcc-12"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the double-precision library
+        run: |
+          meson setup builddir --buildtype=release \
+            -Dlibblas= -Dliblapack= \
+            -Dsingle=false -Dquadruple=false -Dtests=false -Dciface=false
+          meson compile -C builddir
+
+      - name: Build the mex files
+        run: .github/matlab/build_mex.sh builddir mex
+
+      - name: Run the Matlab tests
+        uses: matlab-actions/run-command@6ae2bf9f18a9a17cac2dea4f3b7c57b15ab36fde # v3.4.1
+        with:
+          command: addpath('mex'); addpath('src/matlab'); addpath('.github/matlab'); run_tests
