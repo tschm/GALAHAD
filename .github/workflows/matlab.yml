@@ -73,4 +73,8 @@ jobs:
       - name: Run the Matlab tests
         uses: matlab-actions/run-command@6ae2bf9f18a9a17cac2dea4f3b7c57b15ab36fde # v3.4.1
         with:
-          command: addpath('mex'); addpath('src/matlab'); addpath('.github/matlab'); run_tests
+          command: >-
+            root = getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(root, 'mex'), fullfile(root, 'src', 'matlab'),
+            fullfile(root, '.github', 'matlab'));
+            run_tests
