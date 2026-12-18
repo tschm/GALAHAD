@@ -81,7 +81,7 @@ for f in $(grep -l mexFunction "$galahad"/src/matlab/*.F90); do
   name=$(basename "$f" .F90)
   ngate=$((ngate + 1))
   # shellcheck disable=SC2086
-  if mex -largeArrayDims FC="$FC" \
+  if mex -v -largeArrayDims FC="$FC" \
          FFLAGS="$fflags" \
          LDFLAGS="\$LDFLAGS -fopenmp -Wl,-rpath,$build" \
          $incs "$f" -output "$name" -outdir "$out" \
@@ -91,6 +91,11 @@ for f in $(grep -l mexFunction "$galahad"/src/matlab/*.F90); do
   else
     echo "==== $name failed to build:"
     grep -E -B4 -A2 "Error|error" "$work/$name.mex.log" | head -30
+    if [ -z "$failed" ]; then
+      echo "---- mex compiler and options, for the first failure:"
+      grep -E "^(-> |Building with|Options file|FFLAGS|FC |COMPFLAGS|FDEFINES)|$FC " \
+        "$work/$name.mex.log" | head -40
+    fi
     failed="$failed $name"
   fi
 done
