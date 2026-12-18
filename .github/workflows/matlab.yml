@@ -70,12 +70,16 @@ jobs:
       - name: Build the mex files
         run: .github/matlab/build_mex.sh builddir mex
 
-      # Matlab loads Intel's OpenMP run-time library, which also provides the
-      # GOMP_* entry points that gfortran's OpenMP code calls; GALAHAD's
-      # OpenMP tasks then go wrong (garbage private variables), so gfortran's
-      # own libgomp is preloaded to take precedence
-      - name: Preload gfortran's OpenMP library
-        run: echo "LD_PRELOAD=$("$FC" -print-file-name=libgomp.so.1)" >> "$GITHUB_ENV"
+      # Matlab ships its own, older, libgfortran, and loads Intel's OpenMP
+      # run-time library, which also provides the GOMP_* entry points that
+      # gfortran's OpenMP code calls. With those, GALAHAD's Fortran I/O fails
+      # and its OpenMP tasks go wrong, so the libgfortran and libgomp of the
+      # compiler that built GALAHAD are preloaded to take precedence
+      - name: Preload the Fortran and OpenMP run-time libraries
+        run: |
+          libs="$("$FC" -print-file-name=libgfortran.so.5)"
+          libs="$libs $("$FC" -print-file-name=libgomp.so.1)"
+          echo "LD_PRELOAD=$libs" >> "$GITHUB_ENV"
 
       - name: Run the Matlab tests
         uses: matlab-actions/run-command@6ae2bf9f18a9a17cac2dea4f3b7c57b15ab36fde # v3.4.1
@@ -84,4 +88,5 @@ jobs:
             root = getenv('GITHUB_WORKSPACE');
             addpath(fullfile(root, 'mex'), fullfile(root, 'src', 'matlab'),
             fullfile(root, '.github', 'matlab'));
+            cd(fullfile(root, 'src', 'matlab'));
             run_tests()
