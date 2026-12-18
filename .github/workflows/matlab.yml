@@ -67,8 +67,12 @@ jobs:
             -Dsingle=false -Dquadruple=false -Dtests=false -Dciface=false
           meson compile -C builddir
 
+      # As the make build does, link the mex files into src/matlab: there they
+      # take precedence over the help-only scripts of the same name
       - name: Build the mex files
-        run: .github/matlab/build_mex.sh builddir mex
+        run: |
+          .github/matlab/build_mex.sh builddir mex
+          ln -sf "$PWD"/mex/*.mex* src/matlab/
 
       # Matlab ships its own, older, libgfortran, and loads Intel's OpenMP
       # run-time library, which also provides the GOMP_* entry points that
@@ -86,7 +90,7 @@ jobs:
         with:
           command: >-
             root = getenv('GITHUB_WORKSPACE');
-            addpath(fullfile(root, 'mex'), fullfile(root, 'src', 'matlab'),
+            addpath(fullfile(root, 'src', 'matlab'),
             fullfile(root, '.github', 'matlab'));
             cd(fullfile(root, 'src', 'matlab'));
             run_tests()
