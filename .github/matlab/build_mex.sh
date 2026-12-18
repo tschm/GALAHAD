@@ -104,9 +104,8 @@ for f in $(grep -l mexFunction "$galahad"/src/matlab/*.F90); do
     echo "==== $name failed to build:"
     grep -E -B4 -A2 "Error|error" "$work/$name.mex.log" | head -30
     if [ -z "$failed" ]; then
-      echo "---- mex compiler and options, for the first failure:"
-      grep -E "integer-8|^Options file" "$work/$name.mex.log" | \
-        grep -v CMDLINE | head -40
+      echo "---- end of the mex log, for the first failure:"
+      grep -v "Nonexistent include" "$work/$name.mex.log" | tail -25
     fi
     failed="$failed $name"
   fi
